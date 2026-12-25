@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vyro</title>
+<meta name="description" content="Meet the Vyro team, see our work, and get in touch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #000;
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface-2: #1c1c1c;
+    --line: #2a2a2a;
+    --white: #fff;
+    --text: #f2f2f2;
+    --muted: #9a9a9a;
+    --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+    --body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+  body {
+    margin: 0; font-family: var(--body); color: var(--text);
+    background: var(--bg); line-height: 1.6;
+  }
+  a { color: inherit; }
+  img { max-width: 100%; display: block; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 96px 0; border-top: 1px solid var(--line); }
+  section.dark { background: var(--black); }
+  h1, h2, h3 { font-family: var(--display); font-weight: 800; text-transform: uppercase; line-height: 1; margin: 0 0 18px; letter-spacing: 0.01em; }
+  h1 { font-size: clamp(3.2rem, 9vw, 7rem); }
+  h2 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+  h3 { font-size: 1.5rem; letter-spacing: 0.02em; }
+  p { margin: 0 0 16px; }
+  .eyebrow {
+    font-family: var(--display); font-weight: 700; font-size: 0.95rem;
+    text-transform: uppercase; letter-spacing: 0.18em; color: var(--muted);
+    display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+  }
+  .eyebrow::before { content: ""; width: 32px; height: 2px; background: var(--white); }
+  .lead { color: var(--muted); font-size: 1.1rem; max-width: 640px; }
+  .btn {
+    display: inline-block; font-family: var(--display); font-weight: 700; font-size: 1.05rem;
+    text-transform: uppercase; letter-spacing: 0.06em; text-decoration: none; cursor: pointer;
+    padding: 14px 28px; border: 2px solid var(--white); border-radius: 2px;
+    background: var(--white); color: var(--black); transition: background 0.2s, color 0.2s;
+  }
+  .btn:hover { background: transparent; color: var(--white); }
+  .btn.ghost { background: transparent; color: var(--white); }
+  .btn.ghost:hover { background: var(--white); color: var(--black); }
+  :focus-visible { outline: 3px solid #777; outline-offset: 3px; }
+
+  /* ---------- Intro ---------- */
+  #intro {
+    position: fixed; inset: 0; z-index: 100; background: #000;
+    display: grid; place-items: center; overflow: hidden;
+    transition: opacity 0.9s ease, visibility 0.9s;
+  }
+  #intro.leave { opacity: 0; visibility: hidden; }
+  #intro img {
+    width: min(72vmin, 520px); height: auto; border-radius: 12px;
+    opacity: 0; transform: scale(1.08); filter: blur(10px) brightness(0.6);
+    animation: introIn 1.6s cubic-bezier(.2,.7,.2,1) 0.2s forwards;
+  }
+  #intro .glow {
+    position: absolute; width: 60vmin; height: 60vmin; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.22), transparent 70%);
+    opacity: 0; animation: glowIn 2s ease 0.3s forwards;
+  }
+  #intro .brand {
+    position: absolute; bottom: 12vh; left: 0; right: 0; text-align: center;
+    font-family: var(--display); font-weight: 800; letter-spacing: 0.4em; font-size: 1rem;
+    opacity: 0; animation: fadeUp 1s ease 1.1s forwards;
+  }
+  #intro .skip {
+    position: absolute; bottom: 4vh; right: 24px; background: none; border: 0;
+    color: #888; font: inherit; font-size: 0.85rem; cursor: pointer;
+    opacity: 0; animation: fadeUp 0.6s ease 1.5s forwards;
+  }
+  #intro .skip:hover { color: #fff; }
+  @keyframes introIn { to { opacity: 1; transform: scale(1); filter: blur(0) brightness(1); } }
+  @keyframes glowIn { to { opacity: 1; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.8s ease, transform 0.8s ease; }
+  .is-ready .reveal, .intro-done .reveal { opacity: 1; transform: none; }
+  .is-ready .reveal.d1 { transition-delay: 0.08s; }
+  .is-ready .reveal.d2 { transition-delay: 0.18s; }
+  .is-ready .reveal.d3 { transition-delay: 0.28s; }
+
+  /* ---------- Header with tabs ---------- */
+  header.site {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(0,0,0,0.92); backdrop-filter: blur(10px);
+    border-bottom: 2px solid var(--white);
+  }
+  .nav { display: flex; align-items: center; gap: 22px; height: 76px; }
+  .nav > nav { margin-left: auto; }
+  .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; margin-right: 12px; }
+  .brand-mark {
+    width: 46px; height: 46px; border-radius: 50%; background: var(--white); color: var(--black);
+    display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 1.5rem;
+  }
+  .brand-text { font-family: var(--display); font-weight: 800; font-size: 1.4rem; text-transform: uppercase; line-height: 1; letter-spacing: 0.04em; }
+  .brand-text small { display: block; font-family: var(--body); font-weight: 500; font-size: 0.72rem; color: var(--muted); letter-spacing: 0.04em; text-transform: none; margin-top: 5px; }
+  .nav-links { list-style: none; display: flex; gap: 6px; margin: 0; padding: 0; }
+  .nav-links a {
+    display: block; font-family: var(--display); font-weight: 700; font-size: 1.08rem;
+    text-transform: uppercase; letter-spacing: 0.04em; color: #aaa; text-decoration: none;
+    padding: 10px 12px; border-bottom: 3px solid transparent;
+  }
+  .nav-links a:hover, .nav-links a:focus-visible { color: var(--white); }
+  .nav-links a.active { color: var(--white); border-bottom-color: var(--white); }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 2px; cursor: pointer;
+    background: transparent; border: 1px solid #444; color: var(--white); display: grid; place-items: center;
+  }
+  .signin {
+    display: flex; align-items: center; gap: 10px; padding: 4px 16px 4px 4px;
+    border: 1px solid #444; color: var(--white); text-decoration: none;
+    font-family: var(--display); font-weight: 700; font-size: 1rem; text-transform: uppercase; white-space: nowrap;
+  }
+  .signin .avatar-dot { width: 34px; height: 34px; border-radius: 50%; background: #222; display: grid; place-items: center; }
+  .cta-white {
+    font-family: var(--display); font-weight: 800; font-size: 1.02rem; text-transform: uppercase; letter-spacing: 0.04em;
+    background: var(--white); color: var(--black); text-decoration: none; padding: 10px 18px; white-space: nowrap;
+  }
+  .cta-white:hover { background: #ddd; }
+  .menu-toggle { display: none; }
+  @media (max-width: 1180px) {
+    .nav-links {
+      display: none; flex-direction: column; gap: 0;
+      position: absolute; top: 100%; left: 0; right: 0;
+      background: #000; border-bottom: 2px solid var(--white); padding: 8px 24px 16px;
+    }
+    .nav-links.open { display: flex; }
+    .nav-links a { padding: 12px 0; border-bottom: 1px solid #222; }
+    .nav-links a.active { border-bottom-color: #222; color: var(--white); }
+    .menu-toggle { display: grid; margin-left: auto; }
+    .nav > nav { margin-left: 0; }
+  }
+  @media (max-width: 640px) {
+    .brand-text small, .signin .label { display: none; }
+    .signin { padding: 4px; }
+    .cta-white { padding: 8px 12px; font-size: 0.95rem; }
+    .nav { gap: 10px; }
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative; overflow: hidden; border-top: 0;
+    background:
+      radial-gradient(ellipse at 80% 40%, rgba(255,255,255,0.08), transparent 60%),
+      linear-gradient(180deg, #000 0%, #0a0a0a 100%);
+    padding: 110px 0 96px;
+  }
+  .hero::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 120px;
+    background: linear-gradient(180deg, transparent, var(--bg));
+  }
+  .hero .split { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; position: relative; z-index: 1; }
+  .hero .actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+  .hero .facts { margin-top: 26px; font-family: var(--display); font-weight: 600; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.06em; color: #bbb; }
+  .tiles {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    transform: perspective(1200px) rotateY(-8deg);
+  }
+  .tile {
+    position: relative; aspect-ratio: 1 / 2.3; background: linear-gradient(160deg, #222, #050505);
+    border: 1px solid #2a2a2a; overflow: hidden; display: flex; align-items: flex-end; padding: 10px;
+  }
+  .tile .initials { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 2.6rem; color: #333; }
+  .tile .name { position: relative; font-family: var(--display); font-weight: 700; text-transform: uppercase; font-size: 0.9rem; letter-spacing: 0.05em; }
+  .tile.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+  .tile.photo .name { background: rgba(0,0,0,0.6); padding: 2px 6px; }
+  @media (max-width: 900px) {
+    .hero .split { grid-template-columns: 1fr; }
+    .tiles { transform: none; max-width: 520px; }
+  }
+
+  /* ---------- Ticker ---------- */
+  .ticker { background: var(--white); color: var(--black); overflow: hidden; white-space: nowrap; border-top: 1px solid #000; }
+  .ticker-track { display: inline-flex; gap: 48px; padding: 14px 0; animation: scroll 32s linear infinite; }
+  .ticker span { font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; font-size: 1.05rem; }
+  .ticker span::after { content: "●"; margin-left: 48px; font-size: 0.6rem; vertical-align: middle; }
+  @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ---------- Cards ---------- */
+  .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); margin-top: 44px; }
+  .card { background: var(--surface); border: 1px solid var(--line); padding: 28px; position: relative; }
+  .card::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 3px; background: var(--white); transform: scaleX(0); transform-origin: left; transition: transform 0.4s ease; }
+  .card:hover::before { transform: scaleX(1); }
+  .avatar {
+    width: 84px; height: 84px; background: var(--surface-2); border: 1px solid var(--line);
+    display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 1.8rem; margin-bottom: 18px;
+  }
+  .role { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: -6px 0 12px; font-size: 0.95rem; }
+  .tag { display: inline-block; font-family: var(--display); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; border: 1px solid #444; padding: 3px 9px; margin: 0 6px 6px 0; color: #ccc; }
+  .muted { color: var(--muted); }
+
+  /* ---------- Events ---------- */
+  .event {
+    display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center;
+    border: 1px solid var(--line); background: linear-gradient(90deg, #0d0d0d, #050505); padding: 48px 40px; margin-top: 44px;
+  }
+  .event .big { font-family: var(--display); font-weight: 800; font-size: clamp(2rem, 4vw, 3rem); text-transform: uppercase; line-height: 1.05; }
+  .event .link { font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--white); }
+  @media (max-width: 700px) { .event { grid-template-columns: 1fr; padding: 32px 24px; } }
+
+  /* ---------- Stats ---------- */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 44px; }
+  .stat { background: var(--black); padding: 36px 26px; }
+  .stat .num { font-family: var(--display); font-weight: 800; font-size: 3.4rem; line-height: 1; }
+  .stat .label { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-size: 0.95rem; margin-top: 8px; }
+
+  /* ---------- Contact ---------- */
+  form.contact { display: grid; gap: 18px; max-width: 580px; margin-top: 36px; }
+  label { display: block; font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; font-size: 0.95rem; }
+  input, textarea {
+    width: 100%; padding: 13px 14px; font: inherit; color: var(--text);
+    background: #0d0d0d; border: 1px solid #3a3a3a; border-radius: 2px;
+  }
+  input:focus, textarea:focus { border-color: var(--white); outline: none; }
+  textarea { min-height: 140px; resize: vertical; }
+  .note { font-size: 0.9rem; color: var(--muted); }
+
+  footer.site { background: #000; border-top: 2px solid var(--white); padding: 36px 0; color: var(--muted); font-size: 0.92rem; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- Roster view ---------- */
+  .roster-view {
+    position: fixed; inset: 0; z-index: 50; background: #000; overflow-y: auto;
+    padding: 110px 0 80px;
+    opacity: 0; visibility: hidden; transform: translateY(40px);
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(.2,.7,.2,1), visibility 0.6s;
+  }
+  .roster-view.open { opacity: 1; visibility: visible; transform: none; }
+  .roster-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .roster-title { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(2.6rem, 7vw, 5rem); line-height: 1; margin: 0 0 48px; }
+  .board { border-top: 2px solid var(--white); }
+  .roster-sub { margin-top: 84px; }
+  .board-row {
+    display: grid; grid-template-columns: 70px 1.1fr 1.6fr 150px; align-items: center; gap: 16px;
+    padding: 18px 8px; border-bottom: 1px solid var(--line); font-size: 1.1rem;
+  }
+  .board-row:not(.board-head):hover { background: #111; }
+  .board-head {
+    font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--muted); font-size: 0.9rem; border-bottom: 1px solid #444;
+  }
+  .board .rank { font-family: var(--display); font-weight: 800; font-size: 1.4rem; }
+  .board .flag { display: none; }
+  .board .player { font-weight: 600; text-align: center; }
+  .board .num { text-align: right; font-family: var(--display); font-weight: 800; font-size: 1.8rem; }
+  .board-head .num { font-size: 0.9rem; font-weight: 700; }
+  @media (max-width: 640px) {
+    .board-row { grid-template-columns: 44px 1fr 90px; gap: 10px; }
+    .board .nation { display: none; }
+  }
+
+  /* ---------- Leagues ---------- */
+  .league-list { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .league-card { display: flex; align-items: center; gap: 22px; background: #0d0d0d; border: 1px solid #2a2a2a; padding: 24px; cursor: pointer; transition: background 0.2s, border-color 0.2s; }
+  .league-card:hover, .league-card:focus-visible { background: #161616; border-color: #fff; outline: none; }
+  .cat-grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .cat-card { background: #0d0d0d; border: 1px solid #2a2a2a; padding: 28px; }
+  .cat-card h3 { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 1.3rem; letter-spacing: 0.06em; color: var(--muted); margin: 0 0 14px; }
+  .cat-val { display: block; font-family: var(--display); font-weight: 800; font-size: 3.2rem; line-height: 1; }
+  .cat-wide { grid-column: 1 / -1; }
+  .league-card img { width: 120px; height: 120px; object-fit: contain; flex: 0 0 auto; }
+  .league-name { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 1.6rem; line-height: 1.1; margin: 0 0 6px; }
+  .league-meta { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin: 0; }
+
+  /* ---------- Tab transition ---------- */
+  #tabwipe {
+    position: fixed; inset: 0; z-index: 90; background: #000;
+    display: grid; place-items: center;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 0.35s ease, visibility 0.35s;
+  }
+  #tabwipe.on { opacity: 1; visibility: visible; }
+  #tabwipe img {
+    width: min(46vmin, 360px); height: auto; border-radius: 10px;
+    transform: scale(0.82) rotate(-4deg); filter: brightness(0.8);
+    transition: transform 0.5s cubic-bezier(.2,.7,.2,1), filter 0.5s ease;
+  }
+  #tabwipe.on img { transform: scale(1) rotate(0); filter: brightness(1); }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    #intro { display: none; }
+    .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    * { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="intro" aria-hidden="true">
+  <div class="glow"></div>
+  <img src="assets/hero.png" alt="">
+  <div class="brand">VYRO</div>
+  <button class="skip" type="button" id="skip">Skip intro</button>
+</div>
+
+<div id="tabwipe" aria-hidden="true"><img src="assets/hero.png" alt=""></div>
+
+<a href="#main" class="sr-only">Skip to content</a>
+
+<header class="site">
+  <div class="wrap nav">
+    <a href="#top" class="brand" aria-label="Vyro home">
+      <span class="brand-mark" aria-hidden="true">V</span>
+      <span class="brand-text">Vyro<small>Team site</small></span>
+    </a>
+    <button class="icon-btn menu-toggle" id="menuBtn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Open menu">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav aria-label="Main">
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#top" class="active">Home</a></li>
+        <li><a href="#roster">Roster</a></li>
+        <li><a href="#projects">Squad</a></li>
+        <li><a href="#leagues">Matches</a></li>
+        <li><a href="#stats">Stats</a></li>
+        <li><a href="#contact">Transfers</a></li>
+        <li><a href="#about">Club</a></li>
+        <li><a href="#labs">Labs</a></li>
+      </ul>
+    </nav>
+    <button class="icon-btn" type="button" aria-label="Search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    </button>
+    <a href="#" class="signin">
+      <span class="avatar-dot" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+      </span>
+      <span class="label">Sign in</span>
+    </a>
+    <a href="#contact" class="cta-white">Join the team</a>
+  </div>
+</header>
+
+<section id="leagues" class="roster-view" aria-labelledby="leagues-title" aria-hidden="true">
+  <div class="wrap">
+    <div class="roster-head">
+      <p class="eyebrow">Matches</p>
+      <button class="btn ghost" type="button" id="leaguesBack">← Back to home</button>
+    </div>
+    <h2 id="leagues-title" class="roster-title">Leagues</h2>
+    <div class="league-list">
+      <article class="league-card" id="nfuCard" tabindex="0" role="button" aria-label="Open NFU - NATIONAL FUTBOL UNION">
+        <img src="assets/nfu-logo.png" alt="NFU crest" width="120" height="120">
+        <div>
+          <h3 class="league-name">NFU - NATIONAL FUTBOL UNION</h3>
+          <p class="league-meta">Est. 2025</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="league-nfu" class="roster-view" aria-labelledby="nfu-title" aria-hidden="true">
+  <div class="wrap">
+    <div class="roster-head">
+      <p class="eyebrow">Leagues</p>
+      <button class="btn ghost" type="button" id="nfuBack">← Back to leagues</button>
+    </div>
+    <h2 id="nfu-title" class="roster-title">NFU - NATIONAL FUTBOL UNION</h2>
+    <div class="cat-grid">
+      <div class="cat-card"><h3>Wins</h3><span class="cat-val">—</span></div>
+      <div class="cat-card"><h3>Draws</h3><span class="cat-val">—</span></div>
+      <div class="cat-card"><h3>Losses</h3><span class="cat-val">—</span></div>
+      <div class="cat-card cat-wide"><h3>Overview</h3><p class="muted">Summary of the league goes here.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="roster" class="roster-view" aria-labelledby="roster-title" aria-hidden="true">
+  <div class="wrap">
+    <div class="roster-head">
+      <p class="eyebrow">Roster</p>
+      <button class="btn ghost" type="button" id="rosterBack">← Back to home</button>
+    </div>
+    <h2 id="roster-title" class="roster-title">Goalkeepers</h2>
+    <div class="board" role="table" aria-label="Goalkeepers ranked by clean sheets">
+      <div class="board-row board-head" role="row">
+        <span role="columnheader">#</span>
+        <span role="columnheader">Nation</span>
+        <span role="columnheader">Player</span>
+        <span role="columnheader" class="num">Clean sheets</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">1</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🇦🇹</span>Austria</span>
+        <span role="cell" class="player">Formula2012</span>
+        <span role="cell" class="num">0</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">2</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🇱🇹</span>Lithuania</span>
+        <span role="cell" class="player">Ars56kk</span>
+        <span role="cell" class="num">0</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">3</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🇨🇿</span>Czech</span>
+        <span role="cell" class="player">seb_iku</span>
+        <span role="cell" class="num">0</span>
+      </div>
+    </div>
+
+    <h2 class="roster-title roster-sub" id="defenders-title">Defenders</h2>
+    <div class="board" role="table" aria-label="Defenders ranked by goals and assists">
+      <div class="board-row board-head" role="row">
+        <span role="columnheader">#</span>
+        <span role="columnheader">Nation</span>
+        <span role="columnheader">Player</span>
+        <span role="columnheader" class="num">G/A</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">1</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🇫🇷</span>France</span>
+        <span role="cell" class="player">cirloszn</span>
+        <span role="cell" class="num">—</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">2</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🇫🇷</span>France</span>
+        <span role="cell" class="player">santi123dream</span>
+        <span role="cell" class="num">—</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">3</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🇫🇷</span>France</span>
+        <span role="cell" class="player">amstronglikebullc</span>
+        <span role="cell" class="num">—</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">4</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🏴</span>England</span>
+        <span role="cell" class="player">zoarzz</span>
+        <span role="cell" class="num">—</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">5</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🏴</span>England</span>
+        <span role="cell" class="player">1acebob</span>
+        <span role="cell" class="num">—</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">6</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🏴</span>England</span>
+        <span role="cell" class="player">Kickingcatslikezouma</span>
+        <span role="cell" class="num">—</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">7</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🏴</span>England</span>
+        <span role="cell" class="player">Lamparvd</span>
+        <span role="cell" class="num">—</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">8</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🏴</span>England</span>
+        <span role="cell" class="player">wombotiico</span>
+        <span role="cell" class="num">—</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">9</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🇺🇦</span>Ukraine</span>
+        <span role="cell" class="player">Kolrvzx</span>
+        <span role="cell" class="num">—</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">10</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🇺🇦</span>Ukraine</span>
+        <span role="cell" class="player">tazeszvx</span>
+        <span role="cell" class="num">—</span>
+      </div>
+    </div>
+
+    <h2 class="roster-title roster-sub" id="midfielders-title">Midfielders</h2>
+    <div class="board" role="table" aria-label="Midfielders ranked by goals and assists">
+      <div class="board-row board-head" role="row">
+        <span role="columnheader">#</span>
+        <span role="columnheader">Nation</span>
+        <span role="columnheader">Player</span>
+        <span role="columnheader" class="num">G/A</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">1</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🇷🇺</span>Russia</span>
+        <span role="cell" class="player">valverrdde</span>
+        <span role="cell" class="num">—</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">2</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🇺🇬</span>Uganda</span>
+        <span role="cell" class="player">vencurl</span>
+        <span role="cell" class="num">—</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">3</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🇳🇴</span>Norway</span>
+        <span role="cell" class="player">fodenuxxz</span>
+        <span role="cell" class="num">—</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">4</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🇲🇦</span>Morocco</span>
+        <span role="cell" class="player">mdrap</span>
+        <span role="cell" class="num">—</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">5</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🏴</span>England</span>
+        <span role="cell" class="player">harvinhoooo</span>
+        <span role="cell" class="num">—</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">6</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🏴</span>England</span>
+        <span role="cell" class="player">xavikylepros</span>
+        <span role="cell" class="num">—</span>
+      </div>
+    </div>
+
+    <h2 class="roster-title roster-sub" id="attackers-title">Attackers</h2>
+    <div class="board" role="table" aria-label="Attackers ranked by goals and assists">
+      <div class="board-row board-head" role="row">
+        <span role="columnheader">#</span>
+        <span role="columnheader">Nation</span>
+        <span role="columnheader">Player</span>
+        <span role="columnheader" class="num">G/A</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">1</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🏴</span>England</span>
+        <span role="cell" class="player">jimyboooooooooo</span>
+        <span role="cell" class="num">—</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">2</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🏴</span>England</span>
+        <span role="cell" class="player">the2ndbestpub</span>
+        <span role="cell" class="num">—</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">3</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🇹🇷</span>Türkiye</span>
+        <span role="cell" class="player">sufyan11</span>
+        <span role="cell" class="num">—</span>
+      </div>
+      <div class="board-row" role="row">
+        <span role="cell" class="rank">4</span>
+        <span role="cell" class="nation"><span class="flag" aria-hidden="true">🇪🇸</span>Spain</span>
+        <span role="cell" class="player">cluizmiguel</span>
+        <span role="cell" class="num">—</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main id="main">
+
+  <section class="hero" id="top">
+    <div class="wrap split">
+      <div>
+        <p class="eyebrow reveal">Team site · Vyro</p>
+        <h1 class="reveal d1">Meet the squad</h1>
+        <div class="actions reveal d3">
+          <a class="btn" href="#roster">View roster</a>
+          <a class="btn ghost" href="#contact">Join the club</a>
+        </div>
+        <p class="facts reveal d3">Players · Starting XI · Fixtures, results &amp; stats</p>
+      </div>
+      <div class="tiles reveal d2" aria-hidden="true">
+        <div class="tile photo"><img src="assets/tile1.png" alt=""></div>
+        <div class="tile photo"><img src="assets/tile2.png" alt=""></div>
+        <div class="tile photo"><img src="assets/tile3.png" alt=""></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>Design</span><span>Engineering</span><span>Strategy</span><span>Content</span>
+      <span>Design</span><span>Engineering</span><span>Strategy</span><span>Content</span>
+    </div>
+  </div>
+
+
+
+
+
+
+
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>© 2026 Vyro. All rights reserved.</span>
+    <span><a href="#top">Back to top</a></span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var intro = document.getElementById('intro');
+    var skip = document.getElementById('skip');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var timer;
+
+    function finish() {
+      clearTimeout(timer);
+      intro.classList.add('leave');
+      root.classList.add('intro-done');
+      setTimeout(function () { intro.style.display = 'none'; }, 950);
+    }
+
+    if (reduce) {
+      intro.style.display = 'none';
+      root.classList.add('intro-done');
+    } else {
+      root.classList.add('is-ready');
+      timer = setTimeout(finish, 3000);
+      skip.addEventListener('click', finish);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') finish();
+      }, { once: true });
+    }
+
+    // Mobile menu
+    var btn = document.getElementById('menuBtn');
+    var links = document.getElementById('nav-links');
+    btn.addEventListener('click', function () {
+      var open = links.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    });
+    links.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') {
+        links.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // Roster view: opens over the page from the Roster tab
+    var rosterView = document.getElementById('roster');
+    var rosterBack = document.getElementById('rosterBack');
+    var rosterTab = document.querySelector('.nav-links a[href="#roster"]');
+
+    function openRoster() {
+      rosterView.classList.add('open');
+      rosterView.setAttribute('aria-hidden', 'false');
+      rosterView.scrollTop = 0;
+      document.body.style.overflow = 'hidden';
+      if (rosterTab) rosterTab.classList.add('active');
+      history.replaceState(null, '', '#roster');
+      rosterBack.focus();
+    }
+    function closeRoster() {
+      rosterView.classList.remove('open');
+      rosterView.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      if (rosterTab) rosterTab.classList.remove('active');
+      history.replaceState(null, '', '#top');
+    }
+
+    document.querySelectorAll('a[href="#roster"]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        links.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+        openRoster();
+      });
+    });
+    rosterBack.addEventListener('click', closeRoster);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && rosterView.classList.contains('open')) closeRoster();
+    });
+    if (location.hash === '#roster') openRoster();
+
+    // Leagues view: opens from the Matches tab
+    var leaguesView = document.getElementById('leagues');
+    var leaguesBack = document.getElementById('leaguesBack');
+    var matchesTab = document.querySelector('.nav-links a[href="#leagues"]');
+    function openLeagues() {
+      leaguesView.classList.add('open');
+      leaguesView.setAttribute('aria-hidden', 'false');
+      leaguesView.scrollTop = 0;
+      document.body.style.overflow = 'hidden';
+      if (matchesTab) matchesTab.classList.add('active');
+      history.replaceState(null, '', '#leagues');
+      leaguesBack.focus();
+    }
+    function closeLeagues() {
+      leaguesView.classList.remove('open');
+      leaguesView.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      if (matchesTab) matchesTab.classList.remove('active');
+      history.replaceState(null, '', '#top');
+    }
+    leaguesBack.addEventListener('click', closeLeagues);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && leaguesView.classList.contains('open')) closeLeagues();
+    });
+    if (location.hash === '#leagues') openLeagues();
+
+    // Every in-page tab plays the transition before it moves
+    var wipe = document.getElementById('tabwipe');
+    var busy = false;
+    function transitionTo(action) {
+      if (busy || reduce) { action(); return; }
+      busy = true;
+      wipe.classList.add('on');
+      setTimeout(function () {
+        action();
+        setTimeout(function () {
+          wipe.classList.remove('on');
+          busy = false;
+        }, 350);
+      }, 420);
+    }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href^="#"]');
+      if (!a || a.classList.contains('sr-only')) return;
+      var id = a.getAttribute('href').slice(1);
+      if (!id || !document.getElementById(id)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      links.classList.remove('open');
+      btn.setAttribute('aria-expanded', 'false');
+      transitionTo(function () {
+        if (id === 'roster') { openRoster(); return; }
+        if (id === 'leagues') { openLeagues(); return; }
+        if (rosterView.classList.contains('open')) closeRoster();
+        document.getElementById(id).scrollIntoView({ block: 'start' });
+        history.replaceState(null, '', '#' + id);
+      });
+    }, true);
+
+    // League detail: NFU row opens the WINS / DRAWS / LOSSES / OVERVIEW page
+    var nfuView = document.getElementById('league-nfu');
+    var nfuBack = document.getElementById('nfuBack');
+    var nfuCard = document.getElementById('nfuCard');
+    function openNfu() {
+      leaguesView.classList.remove('open');
+      leaguesView.setAttribute('aria-hidden', 'true');
+      nfuView.classList.add('open');
+      nfuView.setAttribute('aria-hidden', 'false');
+      nfuView.scrollTop = 0;
+      nfuBack.focus();
+    }
+    function closeNfu() {
+      nfuView.classList.remove('open');
+      nfuView.setAttribute('aria-hidden', 'true');
+      leaguesView.classList.add('open');
+      leaguesView.setAttribute('aria-hidden', 'false');
+      leaguesView.scrollTop = 0;
+      leaguesBack.focus();
+    }
+    nfuCard.addEventListener('click', function () { transitionTo(openNfu); });
+    nfuCard.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') transitionTo(openNfu);
+    });
+    nfuBack.addEventListener('click', function () { transitionTo(closeNfu); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && nfuView.classList.contains('open')) transitionTo(closeNfu);
+    });
+
+    // Active tab follows the section in view
+    var tabs = document.querySelectorAll('[data-spy]');
+    var map = {};
+    tabs.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting && map[en.target.id]) {
+            tabs.forEach(function (t) { t.classList.remove('active'); });
+            map[en.target.id].classList.add('active');
+          }
+        });
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      ['top', 'team', 'projects', 'events', 'stats', 'contact', 'about', 'labs'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) io.observe(el);
+      });
+    }
+  })();
+</script>
+
+</body>
+</html>
